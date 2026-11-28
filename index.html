@@ -184,25 +184,6 @@ rkp("event","PAGE_VIEW");
         "postalCode": "40383",
         "addressCountry": "US"
       },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": "38.0526",
-        "longitude": "-84.7299"
-      },
-      "openingHoursSpecification": [
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday"
-          ],
-          "opens": "10:00",
-          "closes": "14:00"
-        }
-      ],
       "sameAs": [
         "https://www.facebook.com/versaillesumc",
         "https://www.youtube.com/@versaillesumc",
@@ -233,7 +214,39 @@ rkp("event","PAGE_VIEW");
         {
           "@id": "https://versaillesumc.org/#roku-channel"
         }
-      ]
+      ],
+      "location": {
+        "@type": "Church",
+        "@id": "https://versaillesumc.org/#church-location",
+        "name": "Versailles United Methodist Church",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "230 Paynes Mill Road",
+          "addressLocality": "Versailles",
+          "addressRegion": "KY",
+          "postalCode": "40383",
+          "addressCountry": "US"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": "38.0526",
+          "longitude": "-84.7299"
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday"
+            ],
+            "opens": "10:00",
+            "closes": "14:00"
+          }
+        ]
+      }
     },
     {
       "@type": "WebSite",
