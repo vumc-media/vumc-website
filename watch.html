@@ -1204,6 +1204,7 @@
 }
 .watch-service-option:has(.watch-live-badge) strong { padding-right: 58px; }
 
+.watch-service-status:empty{display:none}
 </style>
 </head>
 <body>
@@ -1588,11 +1589,11 @@ function vumcRenderServiceChoices() {
       vumcManualVideoId = stream.videoId;
       vumcRenderBroadcast(stream);
       vumcRenderServiceChoices();
-      status.textContent = 'Showing ' + name.textContent +(options.length>1?'. Choose another service to switch.':'.');
+      status.textContent = '';
     });
     root.append(button);
   }
-  if (!vumcManualVideoId) status.textContent = vumcDiscoverySource === 'fallback' ? 'Scheduled broadcasts are shown here. Live updates are being checked.' : 'Automatically showing the next scheduled or live broadcast.';
+  status.textContent = '';
 }
 // JSONP is supported by the existing deployed YouTube discovery GAS.
 function vumcCheckYouTubeLive() {
