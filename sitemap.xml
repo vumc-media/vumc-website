@@ -143,4 +143,9 @@
     <loc>https://versaillesumc.org/community-stories/back-to-school.html</loc>
   </url>
 
+  <url>
+    <loc>https://versaillesumc.org/advent/</loc>
+    <changefreq>weekly</changefreq>
+  </url>
+
 </urlset>
