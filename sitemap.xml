@@ -148,4 +148,8 @@
     <changefreq>weekly</changefreq>
   </url>
 
+  <url>
+    <loc>https://versaillesumc.org/lent/</loc>
+    <changefreq>daily</changefreq>
+  </url>
 </urlset>
