@@ -19,6 +19,7 @@ function season(now){const y=now.getUTCFullYear(),e=easter(y),a=advent(y),t=than
  if(now>=plus(e,-7)&&now<e)return {type:'holyweek',title:'Holy Week',text:'Walking with Christ toward the cross'};
  if(now>=e&&now<plus(e,49))return {type:'easter',title:'He Is Risen!',text:'Celebrating the hope and joy of the resurrection'};
  if(now>=plus(e,49)&&now<plus(e,50))return {type:'pentecost',title:'Come, Holy Spirit',text:'Celebrating the gift of the Spirit and the birth of the Church'};
+ if(+now===+utc(y,11,1))return {type:'allsaints',title:'A Great Cloud of Witnesses',text:'Remembering the faithful who have gone before us, giving thanks for their lives and carrying forward their legacy of faith, hope and love. — Hebrews 12:1'};
  if(+now===+laborDay(y))return {type:'laborday',title:'Come and Rest',text:'In a world that constantly asks us to do more, God invites us to be still, find renewal and rest in His presence. — Mark 6:31'};
  return null;
 }
@@ -32,7 +33,7 @@ function render(){const hero=document.querySelector('main .hero'),panel=hero&&he
  section.querySelector('h2').textContent=active.title;section.querySelector('p').textContent=active.text;
  if(active.type==='advent'||active.type==='christmas'){const link=document.createElement('a');link.href='/advent/';link.className='btn';link.textContent=active.type==='christmas'?'Christmas Reading':"This Week’s Advent Reading";link.style.cssText='display:inline-block;margin-top:16px;padding:12px 20px;background:#f1e6d5;color:#30213f;border-radius:8px;text-decoration:none;font-weight:700';section.querySelector('.vumc-seasonal-copy').appendChild(link);}
  if(active.type==='lent'||active.type==='holyweek'||(active.type==='easter'&&+localDate()===+easter(localDate().getUTCFullYear()))){const link=document.createElement('a');link.href='/lent/';link.className='btn';link.textContent=active.type==='easter'?'Easter Reflection':"Today's Devotional";link.style.cssText='display:inline-block;margin-top:16px;padding:12px 20px;background:#f1e6d5;color:#30213f;border-radius:8px;text-decoration:none;font-weight:700';section.querySelector('.vumc-seasonal-copy').appendChild(link);}
- if(active.type==='laborday'){const symbol=section.querySelector('.vumc-seasonal-symbol');if(symbol)symbol.remove();}
+ if(active.type==='laborday'||active.type==='allsaints'){const symbol=section.querySelector('.vumc-seasonal-symbol');if(symbol)symbol.remove();}
  panel.prepend(section);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render,{once:true});else render();
