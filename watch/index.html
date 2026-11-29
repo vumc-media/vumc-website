@@ -1602,7 +1602,7 @@ const vumcKnownStreams = [
   {videoId:'xCwl7uzMTxg',title:'Contemporary Worship',broadcastStatus:'upcoming',scheduledStartTime:'2026-11-08T15:30:00Z'}
 ];
 let vumcStreams = vumcKnownStreams.filter(s => Date.parse(s.scheduledStartTime) > Date.now());
-let vumcDiscoveryReady = true;
+let vumcDiscoveryReady = false;
 let vumcDiscoverySource = 'fallback';
 let vumcLiveRequestInFlight = false;
 let vumcPollSequence = 0;
@@ -1639,27 +1639,27 @@ function vumcRenderBroadcast(item) {
   }
 }
 function vumcServiceOptions() {
-  const usable = vumcStreams.filter(s => vumcVideoValid(s?.videoId) && (vumcIsLive(s) || vumcStreamTime(s) > Date.now()))
-    .sort((a,b) => vumcStreamTime(a) - vumcStreamTime(b));
-  const found = {};
-  for (const s of usable) {
-    const kind = vumcServiceKind(s);
-    if (kind && (!found[kind] || (vumcIsLive(s) && !vumcIsLive(found[kind])))) found[kind] = s;
-  }
-  return ['traditional','contemporary'].map(kind => ({kind, stream:found[kind]}));
+  const usable=vumcStreams.filter(s=>vumcVideoValid(s?.videoId)&&(vumcIsLive(s)||String(s.broadcastStatus).toLowerCase()==='upcoming'&&vumcStreamTime(s)>0)).sort((a,b)=>vumcStreamTime(a)-vumcStreamTime(b));
+  const day=s=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(vumcStreamTime(s)||Date.now()));
+  const first=usable.find(vumcIsLive)||usable[0];
+  if(!first)return [];
+  const seen=new Set();
+  return usable.filter(s=>day(s)===day(first)||vumcIsLive(s)).filter(s=>{const id=s.videoId;if(seen.has(id))return false;seen.add(id);return true;}).map(stream=>({kind:vumcServiceKind(stream),stream}));
 }
 function vumcRenderServiceChoices() {
   const root = document.getElementById('watchServiceChoices');
   const status = document.getElementById('watchServiceStatus');
   if (!root || !status) return;
   root.replaceChildren();
-  for (const {kind,stream} of vumcServiceOptions()) {
+  const options=vumcServiceOptions();
+  if(!options.length){status.textContent=vumcDiscoveryReady?'Check back soon for our next worship broadcast.':'Checking upcoming worship broadcasts…';return;}
+  for (const {kind,stream} of options) {
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'watch-service-option';
     button.disabled = !stream;
     button.setAttribute('aria-pressed', String(!!stream && stream.videoId === vumcActiveVideoId));
     const left = document.createElement('span');
-    const name = document.createElement('strong'); name.textContent = kind === 'traditional' ? '9:30 AM' : '10:30 AM';
+    const name = document.createElement('strong'); name.textContent = stream.title || 'Worship Service';
     const detail = document.createElement('small');
     const t = stream && vumcStreamTime(stream);
     detail.textContent = !stream ? (vumcDiscoveryReady ? 'No upcoming broadcast available' : 'Checking YouTube…') :
@@ -1679,11 +1679,11 @@ function vumcRenderServiceChoices() {
       vumcManualVideoId = stream.videoId;
       vumcRenderBroadcast(stream);
       vumcRenderServiceChoices();
-      status.textContent = 'Showing ' + name.textContent + '. Choose another service to switch.';
+      status.textContent = 'Showing ' + name.textContent +(options.length>1?'. Choose another service to switch.':'.');
     });
     root.append(button);
   }
-  if (!vumcManualVideoId) status.textContent = vumcDiscoverySource === 'fallback' ? 'Select either scheduled service. Live updates are being checked.' : 'Automatically showing the next scheduled or live broadcast.';
+  if (!vumcManualVideoId) status.textContent = vumcDiscoverySource === 'fallback' ? 'Scheduled broadcasts are shown here. Live updates are being checked.' : 'Automatically showing the next scheduled or live broadcast.';
 }
 // JSONP is supported by the existing deployed YouTube discovery GAS.
 function vumcCheckYouTubeLive() {
@@ -1702,9 +1702,9 @@ function vumcCheckYouTubeLive() {
       vumcStreams = Array.isArray(data.streams) ? data.streams : [];
       vumcDiscoveryReady = true;
       vumcDiscoverySource = 'live';
-      const ids = new Set(vumcStreams.map(s => s?.videoId));
+      const ids = new Set(vumcServiceOptions().map(o=>o.stream.videoId));
       if (vumcManualVideoId && !ids.has(vumcManualVideoId)) vumcManualVideoId = null;
-      const next = vumcManualVideoId || vumcChooseBroadcast(data);
+      const live=vumcStreams.find(s=>vumcIsLive(s)&&vumcVideoValid(s.videoId));if(live)vumcManualVideoId=null;const next = live || vumcManualVideoId || vumcChooseBroadcast(data);
       if (next) vumcRenderBroadcast(next);
       vumcRenderServiceChoices();
     } else console.warn('VUMC YouTube returned an invalid response', data);
@@ -1740,7 +1740,7 @@ function vumcFallbackWorshipData() {
     ok: false,
     label: 'Sunday Worship',
     date: '',
-    events: [{ title: 'Traditional Worship (usual schedule)', time: '9:30 AM' }, { title: 'Contemporary Worship (usual schedule)', time: '10:30 AM' }]
+    events: [{ title: 'Please check our church calendar', time: '' }]
   };
 }
 
