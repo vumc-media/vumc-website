@@ -54,3 +54,7 @@
 /* Elegant seasonal headlines; text remains readable on all devices. */
 .hero .vumc-seasonal-feature h2{font-family:'Great Vibes','Brush Script MT',cursive!important;font-weight:400!important;letter-spacing:.01em!important;line-height:1.25!important;font-size:clamp(64px,8vw,116px)!important;text-shadow:0 3px 18px rgba(0,0,0,.38)}
 @media(max-width:720px){.hero .vumc-seasonal-feature h2{font-size:clamp(56px,13vw,82px)!important}}
+
+/* Labor Day: one-day Sabbath invitation. */
+.hero[data-vumc-season="laborday"]{background-color:#26372f;background-image:linear-gradient(90deg,rgba(15,28,23,.82),rgba(15,28,23,.45) 55%,rgba(15,28,23,.12)),url('/vumc-media/hero-laborday.svg');background-position:center;background-size:cover;background-repeat:no-repeat}
+.hero[data-vumc-season="laborday"] .vumc-seasonal-feature{--season-accent:#e9d2ad;background:rgba(25,42,33,.75)}
