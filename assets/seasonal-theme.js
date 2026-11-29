@@ -15,6 +15,7 @@ function season(now){const y=now.getUTCFullYear(),e=easter(y),a=advent(y),t=than
  if(now>=utc(y,12,24)&&now<utc(y+1,1,6))return {type:'christmas',week:5,title:'Christ Is Born',text:'Celebrating the light and hope of Christmas'};
  if(now>=utc(y,1,1)&&now<utc(y,1,6))return {type:'christmas',week:5,title:'Christ Is Born',text:'Celebrating the light and hope of Christmas'};
  if(now>=plus(t,-4)&&now<plus(t,3))return {type:'thanksgiving',title:'A Season of Thanksgiving',text:'Giving thanks to God for every blessing and every neighbor'};
+ if(+now===+plus(e,-46))return {type:'ashwednesday',title:'Ash Wednesday',text:'Return to God with all your heart. Begin the journey of Lent with repentance, prayer and renewal. — Joel 2:12–13'};
  if(now>=plus(e,-46)&&now<plus(e,-7))return {type:'lent',title:'The Journey of Lent',text:'A season of prayer, reflection, and renewal'};
  if(now>=plus(e,-7)&&now<e)return {type:'holyweek',title:'Holy Week',text:'Walking with Christ toward the cross'};
  if(now>=e&&now<plus(e,49))return {type:'easter',title:'He Is Risen!',text:'Celebrating the hope and joy of the resurrection'};
@@ -32,8 +33,8 @@ function render(){const hero=document.querySelector('main .hero'),panel=hero&&he
  section.innerHTML='<div class="vumc-seasonal-copy"><h2></h2><p></p></div>'+(active.week?wreath(active.week):'<div class="vumc-seasonal-symbol" aria-hidden="true">'+({thanksgiving:'✦',lent:'✝',holyweek:'✝',easter:'✦',pentecost:'✦'}[active.type]||'✦')+'</div>');
  section.querySelector('h2').textContent=active.title;section.querySelector('p').textContent=active.text;
  if(active.type==='advent'||active.type==='christmas'){const link=document.createElement('a');link.href='/advent/';link.className='btn';link.textContent=active.type==='christmas'?'Christmas Reading':"This Week’s Advent Reading";link.style.cssText='display:inline-block;margin-top:16px;padding:12px 20px;background:#f1e6d5;color:#30213f;border-radius:8px;text-decoration:none;font-weight:700';section.querySelector('.vumc-seasonal-copy').appendChild(link);}
- if(active.type==='lent'||active.type==='holyweek'||(active.type==='easter'&&+localDate()===+easter(localDate().getUTCFullYear()))){const link=document.createElement('a');link.href='/lent/';link.className='btn';link.textContent=active.type==='easter'?'Easter Reflection':"Today's Devotional";link.style.cssText='display:inline-block;margin-top:16px;padding:12px 20px;background:#f1e6d5;color:#30213f;border-radius:8px;text-decoration:none;font-weight:700';section.querySelector('.vumc-seasonal-copy').appendChild(link);}
- if(active.type==='laborday'||active.type==='allsaints'){const symbol=section.querySelector('.vumc-seasonal-symbol');if(symbol)symbol.remove();}
+ if(active.type==='ashwednesday'||active.type==='lent'||active.type==='holyweek'||(active.type==='easter'&&+localDate()===+easter(localDate().getUTCFullYear()))){const link=document.createElement('a');link.href='/lent/';link.className='btn';link.textContent=active.type==='easter'?'Easter Reflection':"Today's Devotional";link.style.cssText='display:inline-block;margin-top:16px;padding:12px 20px;background:#f1e6d5;color:#30213f;border-radius:8px;text-decoration:none;font-weight:700';section.querySelector('.vumc-seasonal-copy').appendChild(link);}
+ if(active.type==='ashwednesday'||active.type==='laborday'||active.type==='allsaints'){const symbol=section.querySelector('.vumc-seasonal-symbol');if(symbol)symbol.remove();}
  panel.prepend(section);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render,{once:true});else render();
