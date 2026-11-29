@@ -9,6 +9,7 @@ function plus(d,n){return new Date(d.getTime()+n*day);}
 function easter(y){let a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k+7)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),date=(h+l-7*m+114)%31+1;return utc(y,month,date);}
 function advent(y){const christmas=utc(y,12,25),dow=christmas.getUTCDay();return plus(christmas,-(dow===0?28:21+dow));}
 function thanksgiving(y){const d=utc(y,11,1);return plus(d,(4-d.getUTCDay()+7)%7+21);}
+function laborDay(y){const d=utc(y,9,1);return plus(d,(1-d.getUTCDay()+7)%7);}
 function season(now){const y=now.getUTCFullYear(),e=easter(y),a=advent(y),t=thanksgiving(y);
  if(now>=a&&now<utc(y,12,24)){const week=Math.min(4,1+Math.floor((now-a)/day/7));const themes=[['Hope','The promise of Christ brings light into our darkness.'],['Peace','Preparing our hearts for the coming Prince of Peace.'],['Joy','Rejoice! Our Savior is drawing near.'],['Love',"God’s greatest gift is coming into the world."]];return {type:'advent',week,title:themes[week-1][0],text:themes[week-1][1]};}
  if(now>=utc(y,12,24)&&now<utc(y+1,1,6))return {type:'christmas',week:5,title:'Christ Is Born',text:'Celebrating the light and hope of Christmas'};
@@ -18,6 +19,7 @@ function season(now){const y=now.getUTCFullYear(),e=easter(y),a=advent(y),t=than
  if(now>=plus(e,-7)&&now<e)return {type:'holyweek',title:'Holy Week',text:'Walking with Christ toward the cross'};
  if(now>=e&&now<plus(e,49))return {type:'easter',title:'He Is Risen!',text:'Celebrating the hope and joy of the resurrection'};
  if(now>=plus(e,49)&&now<plus(e,50))return {type:'pentecost',title:'Come, Holy Spirit',text:'Celebrating the gift of the Spirit and the birth of the Church'};
+ if(+now===+laborDay(y))return {type:'laborday',title:'Come and Rest',text:'In a world that constantly asks us to do more, God invites us to be still, find renewal and rest in His presence. — Mark 6:31'};
  return null;
 }
 function wreath(n){const colors=['#6c4998','#6c4998','#d88ba9','#6c4998','#f4e8d5'];return '<div class="vumc-wreath" role="img" aria-label="'+(n===5?'Four Advent candles and the Christ candle lit':n+' of four Advent candles lit')+'"><div class="vumc-evergreen"></div>'+colors.map((color,i)=>'<div class="vumc-candle vumc-candle-'+i+'" style="--candle:'+color+'">'+(n>i?'<span class="vumc-flame"></span>':'')+'</div>').join('')+'</div>';}
@@ -30,8 +32,10 @@ function render(){const hero=document.querySelector('main .hero'),panel=hero&&he
  section.querySelector('h2').textContent=active.title;section.querySelector('p').textContent=active.text;
  if(active.type==='advent'||active.type==='christmas'){const link=document.createElement('a');link.href='/advent/';link.className='btn';link.textContent=active.type==='christmas'?'Christmas Reading':"This Week’s Advent Reading";link.style.cssText='display:inline-block;margin-top:16px;padding:12px 20px;background:#f1e6d5;color:#30213f;border-radius:8px;text-decoration:none;font-weight:700';section.querySelector('.vumc-seasonal-copy').appendChild(link);}
  if(active.type==='lent'||active.type==='holyweek'||(active.type==='easter'&&+localDate()===+easter(localDate().getUTCFullYear()))){const link=document.createElement('a');link.href='/lent/';link.className='btn';link.textContent=active.type==='easter'?'Easter Reflection':"Today's Devotional";link.style.cssText='display:inline-block;margin-top:16px;padding:12px 20px;background:#f1e6d5;color:#30213f;border-radius:8px;text-decoration:none;font-weight:700';section.querySelector('.vumc-seasonal-copy').appendChild(link);}
+ if(active.type==='laborday'){const symbol=section.querySelector('.vumc-seasonal-symbol');if(symbol)symbol.remove();}
  panel.prepend(section);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render,{once:true});else render();
-window.VUMCSeasonal={refresh:render,seasonForDate:season,localDate,advent,easter};
+let lastSeasonDate=+localDate();if(document.querySelector('main .hero'))setInterval(()=>{const today=+localDate();if(today!==lastSeasonDate){lastSeasonDate=today;render();}},60000);
+window.VUMCSeasonal={refresh:render,seasonForDate:season,localDate,advent,easter,laborDay};
 })();
