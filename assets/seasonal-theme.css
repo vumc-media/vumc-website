@@ -62,3 +62,6 @@
 /* All Saints Day: remembrance in candlelight. */
 .hero[data-vumc-season="allsaints"]{background-color:#332b25;background-image:linear-gradient(90deg,rgba(25,20,17,.84),rgba(25,20,17,.55) 55%,rgba(25,20,17,.18)),url('/vumc-media/candlelight.webp');background-position:center;background-size:cover;background-repeat:no-repeat}
 .hero[data-vumc-season="allsaints"] .vumc-seasonal-feature{--season-accent:#f3dfb6;background:rgba(43,34,28,.78)}
+
+.hero[data-vumc-season="ashwednesday"]{background-color:#292131;background-image:linear-gradient(90deg,rgba(15,12,20,.55),rgba(15,12,20,.12)),url('/vumc-media/hero-ash-wednesday.svg');background-position:center;background-size:cover;background-repeat:no-repeat}
+.hero[data-vumc-season="ashwednesday"] .vumc-seasonal-feature{--season-accent:#c9a7f2}
