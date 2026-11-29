@@ -1258,6 +1258,7 @@
 html{scroll-behavior:smooth}
 @media(max-width:600px){.watch-jump-nav .container{gap:9px}.watch-jump-links{gap:7px}.watch-jump-links a{padding:10px 12px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.watch-service-status:empty{display:none}
 </style>
 <style id="vumc-shared-floating-logo">
 /* VUMC shared floating-logo header — matches homepage */
@@ -1679,11 +1680,11 @@ function vumcRenderServiceChoices() {
       vumcManualVideoId = stream.videoId;
       vumcRenderBroadcast(stream);
       vumcRenderServiceChoices();
-      status.textContent = 'Showing ' + name.textContent +(options.length>1?'. Choose another service to switch.':'.');
+      status.textContent = '';
     });
     root.append(button);
   }
-  if (!vumcManualVideoId) status.textContent = vumcDiscoverySource === 'fallback' ? 'Scheduled broadcasts are shown here. Live updates are being checked.' : 'Automatically showing the next scheduled or live broadcast.';
+  status.textContent = '';
 }
 // JSONP is supported by the existing deployed YouTube discovery GAS.
 function vumcCheckYouTubeLive() {
