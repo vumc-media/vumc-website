@@ -1294,13 +1294,40 @@ border-radius: 20px;
 @media(max-width:900px){.site-header .brand-mark{width:76px;height:76px;flex-basis:76px;margin-top:4px;margin-bottom:-10px}.nav-wrap{min-height:78px}}
 @media(max-width:600px){.site-header .brand{gap:11px}.site-header .brand-mark{width:66px;height:66px;flex-basis:66px;margin-top:2px;margin-bottom:-8px}.site-header .brand-name{font-size:14px}.site-header .brand-tagline{font-size:11px}}
 </style>
+<style id="vumc-christmas-wreath-2026">
+.site-header .brand-mark.christmas-wreath-mark{width:110px;height:110px;flex-basis:110px;border:0;border-radius:50%;background:transparent;box-shadow:none;object-fit:contain;margin-top:9px;margin-bottom:-24px}
+html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:36px}
+@media(max-width:900px){.site-header .brand-mark.christmas-wreath-mark{width:84px;height:84px;flex-basis:84px;margin-top:4px;margin-bottom:-12px}html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:22px}}
+@media(max-width:600px){.site-header .brand-mark.christmas-wreath-mark{width:72px;height:72px;flex-basis:72px;margin-top:2px;margin-bottom:-8px}html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:16px}}
+</style>
+<script defer src="/assets/seasonal-theme.js?v=20261128-ashwednesday"></script>
+<script id="vumc-seasonal-logo-switch">
+(function(){
+  function refresh(){
+    const seasonal=window.VUMCSeasonal;
+    if(!seasonal)return;
+    const active=seasonal.seasonForDate(seasonal.localDate());
+    const festive=!!active && (active.type==='advent'||active.type==='christmas');
+    const logo=document.querySelector('.brand-mark[data-christmas-logo]');
+    if(!logo)return;
+    const src=festive?logo.dataset.christmasLogo:logo.dataset.originalLogo;
+    if(logo.getAttribute('src')!==src)logo.setAttribute('src',src);
+    logo.alt=festive?'Versailles UMC Christmas wreath logo':'Versailles UMC logo';
+    logo.classList.toggle('christmas-wreath-mark',festive);
+    document.documentElement.classList.toggle('vumc-christmas-logo',festive);
+  }
+  document.addEventListener('DOMContentLoaded',refresh,{once:true});
+  window.addEventListener('pageshow',refresh);
+  setInterval(refresh,60000);
+})();
+</script>
 </head>
 <body>
 <header class="site-header">
 <div class="container">
 <div class="nav-wrap">
 <a class="brand" href="https://www.versaillesumc.org/">
-<img class="brand-mark" src="https://yt3.googleusercontent.com/0VzY1FMygvH9BmYV_gu_hNyZsW1kY5VPDdeRtHxyzfcXtqM5Rc6Kongrr_dw3v5I_hwJv63vIQ=s176-c-k-c0x00ffffff-no-rj" alt="Versailles UMC logo" />
+<img class="brand-mark" src="https://yt3.googleusercontent.com/0VzY1FMygvH9BmYV_gu_hNyZsW1kY5VPDdeRtHxyzfcXtqM5Rc6Kongrr_dw3v5I_hwJv63vIQ=s176-c-k-c0x00ffffff-no-rj" data-original-logo="https://yt3.googleusercontent.com/0VzY1FMygvH9BmYV_gu_hNyZsW1kY5VPDdeRtHxyzfcXtqM5Rc6Kongrr_dw3v5I_hwJv63vIQ=s176-c-k-c0x00ffffff-no-rj" data-christmas-logo="/vumc-media/christmas-wreath-logo.webp" alt="Versailles UMC logo" />
 <div class="brand-text">
 <p class="brand-name">Versailles United Methodist Church</p>
 <p class="brand-tagline">A Church Striving to Love Like Jesus</p>
