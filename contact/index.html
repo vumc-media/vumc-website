@@ -263,6 +263,13 @@
       box-shadow:0 10px 24px rgba(187,140,63,.28);
     }
 
+    .contact-policy{font-size:14px;color:var(--muted);margin:0 0 18px;}
+    .contact-agreement{display:flex;align-items:flex-start;gap:10px;font-weight:400;line-height:1.5;}
+    .contact-agreement input{width:auto;flex:none;margin-top:5px;}
+    .contact-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;}
+    .btn:disabled{opacity:.65;cursor:wait;transform:none;}
+    .status[data-state="error"]{color:#a12525;}
+    .status[data-state="success"]{color:#246b43;}
     .status{
       margin-top:18px;
       font-size:14px;
@@ -396,45 +403,62 @@ html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:
         </p>
 
         <form id="contactForm">
+          <p class="contact-policy">This form is for church and ministry-related communication, including prayer requests and requests for assistance. Unsolicited sales offers, advertising, commercial promotions, subscription offers and fundraising solicitations are not accepted.</p>
+          <div class="contact-trap" aria-hidden="true" inert>
+            <label for="contactWebsite">Leave this field empty</label>
+            <input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off">
+          </div>
 
           <div class="field">
             <label for="name">Full Name</label>
-            <input type="text" id="name" required>
+            <input type="text" id="name" maxlength="150" autocomplete="name" required>
           </div>
 
           <div class="field">
             <label for="email">Email Address</label>
-            <input type="email" id="email" required>
+            <input type="email" id="email" maxlength="254" autocomplete="email" required>
           </div>
 
           <div class="field">
             <label for="phone">Phone Number (Optional)</label>
-            <input type="tel" id="phone">
+            <input type="tel" id="phone" maxlength="50" autocomplete="tel">
           </div>
 
           <div class="field">
             <label for="reason">Reason for Contact</label>
 
-            <select id="reason">
+            <select id="reason" required>
+              <option value="" selected disabled>Select a reason</option>
               <option>General Question</option>
               <option>Prayer Request</option>
               <option>Plan a Visit</option>
               <option>Ministry Information</option>
               <option>Facility Use</option>
               <option>Pastoral Care</option>
+              <option>Community Assistance</option>
+              <option>Membership</option>
+              <option>Ministry and Volunteering</option>
+              <option>Other Church-Related Inquiry</option>
             </select>
           </div>
 
           <div class="field">
             <label for="message">Message</label>
-            <textarea id="message" required></textarea>
+            <textarea id="message" maxlength="6000" required></textarea>
+          </div>
+
+          <div class="field">
+            <label class="contact-agreement" for="noSolicitation">
+              <input type="checkbox" id="noSolicitation" required>
+              <span>I confirm that my message is not an unsolicited commercial or fundraising solicitation.</span>
+            </label>
           </div>
 
           <button class="btn btn-primary" type="submit">
             Send Message
           </button>
 
-          <div class="status" id="status"></div>
+          <div class="status" id="status" role="status" aria-live="polite"></div>
 
         </form>
 
@@ -493,54 +517,57 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbxcPgt493v-XO6tYdQ2YzNz
 const form = document.getElementById("contactForm");
 const statusEl = document.getElementById("status");
 
+const submitButton = form.querySelector('button[type="submit"]');
+let sending = false;
+
 form.addEventListener("submit", async (e) => {
-
   e.preventDefault();
+  if (sending || !form.reportValidity()) return;
 
+  sending = true;
+  submitButton.disabled = true;
+  submitButton.textContent = "Sending...";
+  statusEl.dataset.state = "pending";
   statusEl.textContent = "Sending message...";
 
   const payload = {
-    name: document.getElementById("name").value,
-    email: document.getElementById("email").value,
-    phone: document.getElementById("phone").value,
+    name: document.getElementById("name").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
     reason: document.getElementById("reason").value,
-    message: document.getElementById("message").value,
+    message: document.getElementById("message").value.trim(),
+    website: document.getElementById("contactWebsite").value,
+    noSolicitation: document.getElementById("noSolicitation").checked,
     source: "Website Contact Page"
   };
 
   try {
-
     const response = await fetch(GAS_URL, {
       method: "POST",
       body: JSON.stringify(payload),
-      headers: {
-        "Content-Type":"text/plain;charset=utf-8"
-      }
+      headers: { "Content-Type": "text/plain;charset=utf-8" }
     });
-
+    if (!response.ok) throw new Error("Request failed");
     const result = await response.json();
 
-    if(result.ok){
-
-      statusEl.textContent =
-        "Thank you. Your message has been sent successfully.";
-
+    if (result.ok === true) {
+      statusEl.dataset.state = "success";
+      statusEl.textContent = "Thank you. Your message has been sent successfully.";
       form.reset();
-
     } else {
-
-      statusEl.textContent =
-        "There was a problem sending your message.";
-
+      statusEl.dataset.state = "error";
+      statusEl.textContent = typeof result.error === "string"
+        ? result.error
+        : "There was a problem sending your message. Please try again.";
     }
-
-  } catch(err){
-
-    statusEl.textContent =
-      "There was a problem sending your message.";
-
+  } catch (err) {
+    statusEl.dataset.state = "error";
+    statusEl.textContent = "We could not confirm delivery. Please try again shortly or contact the church office.";
+  } finally {
+    sending = false;
+    submitButton.disabled = false;
+    submitButton.textContent = "Send Message";
   }
-
 });
 
 </script>
