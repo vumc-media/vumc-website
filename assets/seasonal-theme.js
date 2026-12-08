@@ -10,7 +10,7 @@ function easter(y){let a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%
 function advent(y){const christmas=utc(y,12,25),dow=christmas.getUTCDay();return plus(christmas,-(dow===0?28:21+dow));}
 function thanksgiving(y){const d=utc(y,11,1);return plus(d,(4-d.getUTCDay()+7)%7+21);}
 function laborDay(y){const d=utc(y,9,1);return plus(d,(1-d.getUTCDay()+7)%7);}
-function season(now){const y=now.getUTCFullYear(),e=easter(y),a=advent(y),t=thanksgiving(y);
+function season(now){if(window.VUMCTheme && !window.VUMCTheme.seasonal)return null;const y=now.getUTCFullYear(),e=easter(y),a=advent(y),t=thanksgiving(y);
  if(now>=a&&now<utc(y,12,24)){const week=Math.min(4,1+Math.floor((now-a)/day/7));const themes=[['Hope','The promise of Christ brings light into our darkness.'],['Peace','Preparing our hearts for the coming Prince of Peace.'],['Joy','Rejoice! Our Savior is drawing near.'],['Love',"God’s greatest gift is coming into the world."]];return {type:'advent',week,title:themes[week-1][0],text:themes[week-1][1]};}
  if(now>=utc(y,12,24)&&now<utc(y+1,1,6))return {type:'christmas',week:5,title:'Christ Is Born',text:'Celebrating the light and hope of Christmas'};
  if(now>=utc(y,1,1)&&now<utc(y,1,6))return {type:'christmas',week:5,title:'Christ Is Born',text:'Celebrating the light and hope of Christmas'};
