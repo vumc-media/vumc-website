@@ -2851,7 +2851,7 @@ html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:
 <script src="/assets/theme-config.js"></script>
 <script src="/assets/theme-engine.js"></script>
 <link rel="stylesheet" href="/assets/theme-engine.css">
-</head>
+<style>.classic-next-step{display:none}.hero[data-vumc-classic] .classic-next-step{display:block}.hero[data-vumc-classic] .hero-kicker{display:inline-flex!important;background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.18)!important;padding:10px 14px!important;color:white!important}.hero[data-vumc-classic] .hero-panel .btn-row{margin-top:28px!important}</style></head>
 <body>
   <header class="site-header">
     <div class="container">
@@ -2957,7 +2957,7 @@ html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:
 
       <div class="container">
         <div class="hero-grid">
-          <div class="hero-panel">
+          <div class="hero-panel current-hero-panel">
             <!-- Section label: VERSAILLES UNITED METHODIST CHURCH (hidden from visitors; heading retained) -->
             <h1>Versailles United Methodist Church</h1>
             <h2 class="hero-welcome">A place to worship, grow in faith, and love like Jesus.</h2>
@@ -2967,14 +2967,31 @@ html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:
             </div>
           </div>
 
-          <div class="hero-side">
+          <template id="classic-hero-template"><div class="hero-panel classic-hero-panel">
+            <div class="hero-kicker">Versailles, Kentucky • In Person & Online</div>
+            
+            <h1>Versailles United Methodist Church</h1>
+            <h2>A Welcoming Church in Versailles, Kentucky</h2>
+            <p>
+              We are a church in Versailles, Kentucky seeking to Love Like Jesus through worship, connection, service, and spiritual growth.
+              Whether you are exploring faith, returning to church, or looking for a church home, there is a place for you here. #LoveLikeJesus
+            </p>
+            <div class="btn-row">
+              <a class='btn btn-primary' href='/plan-your-visit/'>Plan Your Visit</a>
+              <a class='btn btn-secondary' href='/watch/'>Watch Worship Online</a>
+              <a class="btn btn-secondary" href="#who-we-are">Who We Are</a>
+              <a class="btn btn-light" href="https://versaillesumc.churchcenter.com/people/forms/833182" data-open-in-church-center-modal="true">Subscribe</a>
+            </div>
+          </div>
+
+          </template><div class="hero-side">
             <div class="glass-card worship-card" id="homepageWorshipCard">
               <h3>Sunday Worship</h3>
               <p>Loading worship schedule from our church calendar…</p>
               <div class="service-times">
                 <div class="service-time"><strong>Loading…</strong><span></span></div>
               </div>
-            </div>
+            </div><div class="glass-card classic-next-step"><h3>Take Your Next Step</h3><p>Join us in person, worship online, find your place to connect, or discover ways to serve in ministry and community.</p></div>
 
 
           </div>
@@ -4312,5 +4329,5 @@ You are welcome in person or online.`,
   </script>
 
   <script defer src="/assets/seasonal-theme.js?v=20261128-ashwednesday"></script>
-</body>
+<script>(function(){const t=window.VUMCTheme,hero=document.querySelector('main .hero'),tpl=document.getElementById('classic-hero-template');if(!t||t.theme!=='classic'||!hero||!tpl)return;const apply=()=>{const season=window.VUMCSeasonal;const active=t.seasonal&&season&&season.seasonForDate(season.localDate());if(!active&&!hero.hasAttribute('data-vumc-classic')){hero.querySelector('.hero-panel').replaceWith(tpl.content.cloneNode(true));hero.setAttribute('data-vumc-classic','');}};document.addEventListener('DOMContentLoaded',apply,{once:true});})();</script></body>
 </html>
