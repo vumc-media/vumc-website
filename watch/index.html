@@ -1300,7 +1300,10 @@ html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:
 <script src="/assets/theme-config.js"></script>
 <script src="/assets/theme-engine.js"></script>
 <link rel="stylesheet" href="/assets/theme-engine.css">
-</head>
+<style>
+.cf-standby{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vw,28px);padding:4%;text-align:center;background:linear-gradient(35deg,#071c37,#17466d 65%,#2875a0);color:#fff;font-family:Arial,sans-serif;z-index:1}
+.cf-standby[hidden]{display:none!important}.cf-standby svg{width:14%;max-width:110px;color:#a9d8f4}.cf-standby p{margin:0;color:#fff;font-size:clamp(12px,2.1vw,25px);line-height:1.35}.cf-pill{display:inline-flex;align-items:center;gap:10px;border:1px solid #ffffff55;border-radius:99px;background:#ffffff12;padding:8px 16px;font-size:clamp(9px,1.2vw,14px);letter-spacing:.06em}.cf-pill i{width:9px;height:9px;border-radius:50%;background:#a9d8f4;animation:cf-pulse 2s infinite}.cf-motto{font-size:clamp(9px,1.3vw,16px);letter-spacing:.28em;color:#a9d8f4}.cf-choice{display:block;padding:10px;margin:5px 0;color:#fff;background:#263d58;border:1px solid #ffffff55;border-radius:8px;text-decoration:none;cursor:pointer}.cf-choice[aria-pressed=true]{border-color:#a9d8f4}@keyframes cf-pulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.cf-pill i{animation:none}}
+</style></head>
 <body>
 <header class="site-header">
   <div class="container">
@@ -1423,7 +1426,7 @@ html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:
       <!-- Section label: Watch Worship Online (hidden from visitors; heading retained) -->
       <h2 class="section-title">Worship Online with Versailles UMC</h2>
       <p class="section-copy">
-        Join our traditional or contemporary worship service online, wherever you are. Select a Sunday broadcast below to watch. For sermon notes, live chat, check-in, and prayer, visit our VUMC eCampus.
+        Join our traditional or contemporary worship service online, wherever you are. The live broadcast appears automatically when worship begins. For sermon notes, live chat, check-in, and prayer, visit our VUMC eCampus.
       </p>
 
       <div class="app-shell">
@@ -1432,8 +1435,8 @@ html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:
         <div id="vumcFrame">
           <iframe
             id="vumcLiveFrame"
-            src="https://www.youtube-nocookie.com/embed/0Q5Ofl0StuY?autoplay=0&rel=0&playsinline=1"
-            title="Versailles UMC YouTube Worship Broadcast"
+            style="display:none"
+            title="Versailles UMC Live Worship"
             allow="autoplay; encrypted-media; picture-in-picture; web-share"
             allowfullscreen>
           </iframe>
@@ -1443,10 +1446,10 @@ html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:
           <p>Worship here, or enter VUMC eCampus for live chat, sermon notes, check-in, and prayer requests during the service.</p>
         </div>
         </div>
-<section class="watch-service-picker" aria-label="Choose worship service">
-          <p class="watch-service-heading">Choose your worship service</p>
+<section class="watch-service-picker" aria-label="Live worship">
+          <p class="watch-service-heading">Live worship</p>
           <div class="watch-service-options" id="watchServiceChoices" aria-live="polite"></div>
-          <p class="watch-service-status" id="watchServiceStatus">Checking upcoming YouTube broadcasts…</p>
+          <p class="watch-service-status" id="watchServiceStatus">Waiting for worship broadcast.</p>
           <div class="watch-ecampus-cta">
             <h3>Go deeper in worship</h3>
             <p>Join VUMC eCampus for a more interactive experience with live chat, sermon notes, check-in, and prayer.</p>
@@ -1622,134 +1625,36 @@ html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:
   }
 })();
 
-// YouTube Data API discovery controls the player; the calendar controls schedule text only.
-// This endpoint returns live, broadcastStatus, videoId, and streams.
-const VUMC_YOUTUBE_LIVE_API = 'https://script.google.com/macros/s/AKfycbz7uxgtPT0UTDuFPEY3YoZyTgmOO1x5cDyc1Y4LaaztBAR9t0tNCp6bmb5hoWX819Cx/exec';
-const VUMC_LIVE_POLL_MS = 45000;
-let vumcActiveVideoId = '0Q5Ofl0StuY';
-let vumcManualVideoId = null;
-// Known Nov 8 broadcasts remain selectable if the GAS endpoint fails.
-// These entries expire automatically; future services come from the API.
-const vumcKnownStreams = [
-  {videoId:'0Q5Ofl0StuY',title:'Traditional Worship',broadcastStatus:'upcoming',scheduledStartTime:'2026-11-08T14:30:00Z'},
-  {videoId:'xCwl7uzMTxg',title:'Contemporary Worship',broadcastStatus:'upcoming',scheduledStartTime:'2026-11-08T15:30:00Z'}
-];
-let vumcStreams = vumcKnownStreams.filter(s => Date.parse(s.scheduledStartTime) > Date.now());
-let vumcDiscoveryReady = false;
-let vumcDiscoverySource = 'fallback';
-let vumcLiveRequestInFlight = false;
-let vumcPollSequence = 0;
-const vumcVideoValid = id => typeof id === 'string' && /^[a-zA-Z0-9_-]{11}$/.test(id);
-const vumcStreamTime = s => Date.parse(s?.scheduledStartTime || s?.actualStartTime || '') || 0;
-const vumcIsLive = s => s?.broadcastStatus === 'live' || s?.live === true;
-function vumcServiceKind(s) {
-  const title = String(s?.title || '').toLowerCase();
-  if (/traditional|9[:.]?30/.test(title)) return 'traditional';
-  if (/contemporary|10[:.]?30/.test(title)) return 'contemporary';
-  const t = vumcStreamTime(s);
-  if (!t) return null;
-  const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York',hour:'numeric',minute:'2-digit',hour12:false}).formatToParts(new Date(t));
-  const val = type => parts.find(p => p.type === type)?.value || '';
-  const minutes = (Number(val('hour')) % 24) * 60 + Number(val('minute'));
-  return minutes === 570 ? 'traditional' : minutes === 630 ? 'contemporary' : null;
+
+function startVumcCloudflare(frame,choices,status,onChange){
+ const inputs=[{name:'Traditional Worship',id:'3e64f6da8ea1c4efef23ff9122a81e78'},{name:'Contemporary Worship',id:'889e63d8f9e4f664d1dd06ce88eda755'}];
+ const base='https://customer-3a4f3x5payn9i3iw.cloudflarestream.com/';
+ const standby=document.createElement('div');standby.className='cf-standby';
+ standby.innerHTML='<svg viewBox="0 0 80 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 7 Q-2 32 18 57 M62 7 Q82 32 62 57 M29 18 Q17 32 29 46 M51 18 Q63 32 51 46"/></g><circle cx="40" cy="32" r="6" fill="currentColor"/></svg><p>Our worship broadcast will begin here automatically.</p><span class="cf-pill"><i></i> WAITING FOR BROADCAST</span><span class="cf-motto">LOVE LIKE JESUS</span>';
+ frame.parentElement.append(standby);frame.style.display='none';
+ let active=null,live=[],busy=false,misses=0;
+ function render(){
+  const next=live.find(x=>x.id===active)||live[0]||null;
+  if(next?.id!==active){active=next?.id||null;if(active){frame.src=base+active+'/iframe?autoplay=true&muted=true';}else frame.removeAttribute('src');}
+  frame.style.display=active?'block':'none';standby.hidden=!!active;
+  choices.replaceChildren();
+  if(live.length>1)for(const x of live){const b=document.createElement('button');b.type='button';b.className='cf-choice';b.textContent=x.name;b.setAttribute('aria-pressed',String(x.id===active));b.onclick=()=>{if(active!==x.id){active=null;live=[x,...live.filter(y=>y!==x)];render();}};choices.append(b);}
+  status.textContent=next?'Live now · '+next.name:'Waiting for worship broadcast.';
+  onChange?.(!!active);
+ }
+ async function check(){
+  if(busy)return;busy=true;
+  try{
+   const results=await Promise.all(inputs.map(async x=>{const c=new AbortController();const timer=setTimeout(()=>c.abort(),8000);try{const r=await fetch(base+x.id+'/lifecycle',{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('Status unavailable');const d=await r.json();if(typeof d.live!=='boolean')throw Error('Invalid status');return {...x,live:d.live};}catch(e){return {...x,live:null};}finally{clearTimeout(timer);}}));
+   const found=results.filter(x=>x.live===true);
+   if(found.length){misses=0;live=found;if(active&&results.some(x=>x.id===active&&x.live===null))live.push(inputs.find(x=>x.id===active));render();}
+   else if(results.every(x=>x.live===false)){if(!active||++misses>=2){live=[];render();}}
+   else {status.textContent='Checking live broadcast status. If needed, open a player directly.';if(!active){choices.replaceChildren();for(const x of inputs){const a=document.createElement('a');a.className='cf-choice';a.href=base+x.id+'/iframe';a.target='_blank';a.rel='noopener';a.textContent=x.name;choices.append(a);}}}
+  }finally{busy=false;}
+ }
+ render();check();setInterval(check,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
 }
-function vumcChooseBroadcast(data) {
-  if (!data || data.ok !== true || data.stale === true) return null;
-  const valid = (Array.isArray(data.streams) ? data.streams : []).filter(s => vumcVideoValid(s?.videoId));
-  const live = valid.find(vumcIsLive);
-  if (live) return live;
-  const upcoming = valid.filter(s => String(s.broadcastStatus).toLowerCase() === 'upcoming' && vumcStreamTime(s) > Date.now())
-    .sort((a,b) => vumcStreamTime(a) - vumcStreamTime(b));
-  return upcoming[0] || null;
-}
-function vumcRenderBroadcast(item) {
-  const frame = document.getElementById('vumcLiveFrame');
-  const id = typeof item === 'string' ? item : item?.videoId;
-  if (!frame || !vumcVideoValid(id)) return;
-  if (id !== vumcActiveVideoId) {
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=0&rel=0&playsinline=1';
-    vumcActiveVideoId = id;
-  }
-}
-function vumcServiceOptions() {
-  const usable=vumcStreams.filter(s=>vumcVideoValid(s?.videoId)&&(vumcIsLive(s)||String(s.broadcastStatus).toLowerCase()==='upcoming'&&vumcStreamTime(s)>0)).sort((a,b)=>vumcStreamTime(a)-vumcStreamTime(b));
-  const day=s=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(vumcStreamTime(s)||Date.now()));
-  const first=usable.find(vumcIsLive)||usable[0];
-  if(!first)return [];
-  const seen=new Set();
-  return usable.filter(s=>day(s)===day(first)||vumcIsLive(s)).filter(s=>{const id=s.videoId;if(seen.has(id))return false;seen.add(id);return true;}).map(stream=>({kind:vumcServiceKind(stream),stream}));
-}
-function vumcRenderServiceChoices() {
-  const root = document.getElementById('watchServiceChoices');
-  const status = document.getElementById('watchServiceStatus');
-  if (!root || !status) return;
-  root.replaceChildren();
-  const options=vumcServiceOptions();
-  if(!options.length){status.textContent=vumcDiscoveryReady?'Check back soon for our next worship broadcast.':'Checking upcoming worship broadcasts…';return;}
-  for (const {kind,stream} of options) {
-    const button = document.createElement('button');
-    button.type = 'button'; button.className = 'watch-service-option';
-    button.disabled = !stream;
-    button.setAttribute('aria-pressed', String(!!stream && stream.videoId === vumcActiveVideoId));
-    const left = document.createElement('span');
-    const name = document.createElement('strong'); name.textContent = stream.title || 'Worship Service';
-    const detail = document.createElement('small');
-    const t = stream && vumcStreamTime(stream);
-    detail.textContent = !stream ? (vumcDiscoveryReady ? 'No upcoming broadcast available' : 'Checking YouTube…') :
-      (vumcIsLive(stream) ? 'LIVE NOW · ' : '') + (t ? new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric'}).format(new Date(t)) : 'Upcoming');
-    const timeLabel = t ? new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).format(new Date(t)) : (kind === 'traditional' ? '9:30 AM' : '10:30 AM');
-    detail.textContent = detail.textContent + '  ·  ' + timeLabel;
-    left.append(name,detail); button.append(left);
-    // Only a confirmed live status from discovery can show the red badge.
-    if (stream && vumcDiscoverySource === 'live' && vumcIsLive(stream)) {
-      const liveBadge = document.createElement('span');
-      liveBadge.className = 'watch-live-badge';
-      liveBadge.textContent = '● LIVE';
-      liveBadge.setAttribute('aria-label', 'Live now');
-      button.append(liveBadge);
-    }
-    if (stream) button.addEventListener('click', () => {
-      vumcManualVideoId = stream.videoId;
-      vumcRenderBroadcast(stream);
-      vumcRenderServiceChoices();
-      status.textContent = '';
-    });
-    root.append(button);
-  }
-  status.textContent = '';
-}
-// JSONP is supported by the existing deployed YouTube discovery GAS.
-function vumcCheckYouTubeLive() {
-  if (vumcLiveRequestInFlight) return;
-  vumcLiveRequestInFlight = true;
-  const callbackName = 'vumcYouTubeCallback_' + (++vumcPollSequence);
-  const script = document.createElement('script');
-  let finished = false;
-  let timeout;
-  function finish() {
-    if (finished) return;
-    finished = true; clearTimeout(timeout); delete window[callbackName]; script.remove(); vumcLiveRequestInFlight = false;
-  }
-  window[callbackName] = function(data) {
-    if (data && data.ok === true && data.stale !== true) {
-      vumcStreams = Array.isArray(data.streams) ? data.streams : [];
-      vumcDiscoveryReady = true;
-      vumcDiscoverySource = 'live';
-      const ids = new Set(vumcServiceOptions().map(o=>o.stream.videoId));
-      if (vumcManualVideoId && !ids.has(vumcManualVideoId)) vumcManualVideoId = null;
-      const live=vumcStreams.find(s=>vumcIsLive(s)&&vumcVideoValid(s.videoId));if(live)vumcManualVideoId=null;const next = live || vumcManualVideoId || vumcChooseBroadcast(data);
-      if (next) vumcRenderBroadcast(next);
-      vumcRenderServiceChoices();
-    } else console.warn('VUMC YouTube returned an invalid response', data);
-    finish();
-  };
-  script.onerror = function() { console.warn('VUMC YouTube discovery request failed; using known scheduled services'); vumcRenderServiceChoices(); finish(); };
-  timeout = setTimeout(function() { console.warn('VUMC YouTube discovery timed out; using known scheduled services'); vumcRenderServiceChoices(); finish(); }, 15000);
-  script.src = VUMC_YOUTUBE_LIVE_API + '?callback=' + callbackName + '&t=' + Date.now();
-  document.head.appendChild(script);
-}
-window.addEventListener('DOMContentLoaded', function(){vumcRenderServiceChoices();vumcCheckYouTubeLive();});
-setInterval(vumcCheckYouTubeLive, VUMC_LIVE_POLL_MS);
+window.addEventListener('DOMContentLoaded',()=>startVumcCloudflare(document.getElementById('vumcLiveFrame'),document.getElementById('watchServiceChoices'),document.getElementById('watchServiceStatus')));
 const VUMC_WORSHIP_API = 'https://script.google.com/macros/s/AKfycbzOXN6-dZe3yL4xuCXL-gcUkj9clpFSjn5h1nrmwHh6vSMDxX4Dgf75ya47FnYYCxX6/exec';
 let vumcCurrentWorshipEvents = [];
 
