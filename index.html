@@ -2970,7 +2970,7 @@ html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:
           <template id="classic-hero-template"><div class="hero-panel classic-hero-panel">
             <div class="hero-kicker">Versailles, Kentucky • In Person & Online</div>
             
-            <h1>Versailles United Methodist Church</h1>
+            <div data-classic-heading></div>
             <h2>A Welcoming Church in Versailles, Kentucky</h2>
             <p>
               We are a church in Versailles, Kentucky seeking to Love Like Jesus through worship, connection, service, and spiritual growth.
@@ -4329,5 +4329,5 @@ You are welcome in person or online.`,
   </script>
 
   <script defer src="/assets/seasonal-theme.js?v=20261128-ashwednesday"></script>
-<script>(function(){const t=window.VUMCTheme,hero=document.querySelector('main .hero'),tpl=document.getElementById('classic-hero-template');if(!t||t.theme!=='classic'||!hero||!tpl)return;const apply=()=>{const season=window.VUMCSeasonal;const active=t.seasonal&&season&&season.seasonForDate(season.localDate());if(!active&&!hero.hasAttribute('data-vumc-classic')){hero.querySelector('.hero-panel').replaceWith(tpl.content.cloneNode(true));hero.setAttribute('data-vumc-classic','');}};document.addEventListener('DOMContentLoaded',apply,{once:true});})();</script></body>
+<script>(function(){const t=window.VUMCTheme,hero=document.querySelector('main .hero'),tpl=document.getElementById('classic-hero-template');if(!t||t.theme!=='classic'||!hero||!tpl)return;const apply=()=>{const season=window.VUMCSeasonal;const active=t.seasonal&&season&&season.seasonForDate(season.localDate());if(!active&&!hero.hasAttribute('data-vumc-classic')){const panel=hero.querySelector('.hero-panel'),fragment=tpl.content.cloneNode(true),heading=panel.querySelector('h1'),slot=fragment.querySelector('[data-classic-heading]');if(!heading||!slot)return;slot.replaceWith(heading);panel.replaceWith(fragment);hero.setAttribute('data-vumc-classic','');}};document.addEventListener('DOMContentLoaded',apply,{once:true});})();</script></body>
 </html>
