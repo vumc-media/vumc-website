@@ -1,0 +1,75 @@
+name: SEO maintenance
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.html'
+      - '**.js'
+      - 'sitemap.xml'
+      - 'robots.txt'
+      - 'scripts/seo-maintenance.py'
+      - '.github/workflows/seo-maintenance.yml'
+  schedule:
+    - cron: '30 12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: seo-maintenance
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Audit and prepare sitemap
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 scripts/seo-maintenance.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seo-report
+          path: |
+            seo-report.json
+            sitemap.xml
+      - name: Submit changed URLs to IndexNow
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, urllib.request, json, time, xml.etree.ElementTree as ET
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          key = "112568bcc010a3878adab94cdaaae6700"
+          host = "versaillesumc.org"
+          location = f"https://{host}/{key}.txt"
+          before = os.environ.get("BEFORE","")
+          if not before or not before.strip("0"):
+              raise SystemExit("No previous revision; no submission")
+          changed = set(subprocess.check_output(["git","diff","--name-only",before,"HEAD"],text=True).splitlines())
+          urls = []
+          for e in ET.parse("sitemap.xml").getroot():
+              url = e.findtext("{*}loc")
+              p = urlsplit(url).path.strip("/")
+              if changed.intersection({p+"/index.html" if p else "index.html",p,p+".html"}):
+                  urls.append(url)
+          if not urls:
+              raise SystemExit("No changed sitemap pages")
+          for attempt in range(10):
+              try:
+                  if urllib.request.urlopen(location,timeout=15).read().decode().strip()==key:
+                      break
+              except Exception:
+                  pass
+              time.sleep(30)
+          else:
+              raise SystemExit("IndexNow key not live; retry after deployment")
+          time.sleep(120)
+          body = json.dumps({"host":host,"key":key,"keyLocation":location,"urlList":urls}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow",data=body,headers={"Content-Type":"application/json; charset=utf-8"})
+          with urllib.request.urlopen(req,timeout=30) as response:
+              print("IndexNow HTTP",response.status,"URLs",len(urls))
+          PY
