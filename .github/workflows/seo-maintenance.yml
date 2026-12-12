@@ -48,7 +48,8 @@ jobs:
           location = f"https://{host}/{key}.txt"
           before = os.environ.get("BEFORE","")
           if not before or not before.strip("0"):
-              raise SystemExit("No previous revision; no submission")
+              print("No previous revision; no submission")
+              raise SystemExit(0)
           changed = set(subprocess.check_output(["git","diff","--name-only",before,"HEAD"],text=True).splitlines())
           urls = []
           for e in ET.parse("sitemap.xml").getroot():
@@ -57,7 +58,8 @@ jobs:
               if changed.intersection({p+"/index.html" if p else "index.html",p,p+".html"}):
                   urls.append(url)
           if not urls:
-              raise SystemExit("No changed sitemap pages")
+              print("No changed sitemap pages; submission skipped")
+              raise SystemExit(0)
           for attempt in range(10):
               try:
                   if urllib.request.urlopen(location,timeout=15).read().decode().strip()==key:
