@@ -2853,6 +2853,47 @@ html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:
 <link rel="stylesheet" href="/assets/theme-engine.css">
 <style>.classic-next-step{display:none}.hero[data-vumc-classic] .classic-next-step{display:block}.hero[data-vumc-classic] .hero-kicker{display:inline-flex!important;background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.18)!important;padding:10px 14px!important;color:white!important}.hero[data-vumc-classic] .hero-panel .btn-row{margin-top:28px!important}</style></head>
 <body>
+  <!-- Christmas Eve 2026 featured invitation (expires at 7 PM Eastern, Dec 24) -->
+  <style>
+    #christmas-eve-feature {position:relative;background:#151311 url('/vumc-media/candlelight.webp') center/cover no-repeat;color:#fff;text-align:center;}
+    #christmas-eve-feature[hidden]{display:none!important;}
+    #christmas-eve-feature .ce-inner{background:linear-gradient(90deg,rgba(12,10,8,.82),rgba(12,10,8,.58),rgba(12,10,8,.82));padding:34px 18px 38px;}
+    #christmas-eve-feature .ce-kicker{font-size:12px;letter-spacing:.2em;color:#f1d29b;font-weight:700;margin:0 0 13px;}
+    #christmas-eve-feature h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(32px,5vw,52px);line-height:1.08;margin:0 0 12px;color:#fff9ee;}
+    #christmas-eve-feature .ce-rule{width:55px;height:1px;background:#c8a66b;margin:16px auto;}
+    #christmas-eve-feature .ce-date{font-size:clamp(17px,2vw,21px);font-weight:700;color:#f6deb6;margin:0;}
+    #christmas-eve-feature .ce-copy{font-size:16px;line-height:1.6;margin:12px auto 20px;max-width:560px;color:#fff;}
+    #christmas-eve-feature .ce-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;background:#e6c58c;color:#282016;padding:10px 25px;border-radius:30px;text-decoration:none;font-size:15px;font-weight:700;}
+    #christmas-eve-feature .ce-button:hover{background:#f4dba9;}
+    #christmas-eve-feature .ce-button:focus-visible{outline:3px solid white;outline-offset:4px;}
+    #christmas-eve-feature .ce-address{font-size:13px;margin:15px 0 0;color:#eee3d2;}
+    @media(max-width:600px){#christmas-eve-feature .ce-inner{padding:26px 16px 28px;}#christmas-eve-feature .ce-copy{font-size:15px;}}
+  </style>
+  <section id="christmas-eve-feature" aria-labelledby="christmas-eve-title">
+    <div class="ce-inner">
+      <p class="ce-kicker">CELEBRATE CHRISTMAS WITH US</p>
+      <h2 id="christmas-eve-title">Christmas Eve<br>Candlelight Service</h2>
+      <div class="ce-rule" aria-hidden="true"></div>
+      <p class="ce-date"><time datetime="2026-12-24T18:00:00-05:00">Thursday, December 24 · 6:00 PM</time></p>
+      <p class="ce-copy">Experience the wonder of Christmas as we celebrate the birth of Jesus Christ through worship and candlelight.</p>
+      <a class="ce-button" href="https://versaillesumc.churchcenter.com/calendar/event/242955278">Join Us Christmas Eve <span aria-hidden="true">&nbsp;→</span></a>
+      <p class="ce-address">230 Paynes Mill Road · Versailles, KY</p>
+    </div>
+  </section>
+  <script>
+    (() => {
+      const feature = document.getElementById('christmas-eve-feature');
+      const expires = Date.parse('2026-12-24T19:00:00-05:00');
+      const check = () => { if (Date.now() >= expires) feature.hidden = true; };
+      check();
+      if (!feature.hidden) {
+        const timer = setInterval(() => { check(); if (feature.hidden) clearInterval(timer); }, 15000);
+        document.addEventListener('visibilitychange', check);
+      }
+    })();
+  </script>
+  <!-- End Christmas Eve featured invitation -->
+
   <header class="site-header">
     <div class="container">
       <div class="nav-wrap">
