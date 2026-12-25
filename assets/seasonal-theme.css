@@ -33,7 +33,8 @@
 
 .hero[data-vumc-season="advent"]{background-image:linear-gradient(90deg,rgba(9,12,22,.73) 0%,rgba(9,12,22,.50) 48%,rgba(9,12,22,.20) 100%),url('/vumc-media/hero-advent-1.webp');background-position:center center;background-size:cover;background-repeat:no-repeat}
 
-.hero[data-vumc-season="christmas"]{background-image:linear-gradient(90deg,rgba(9,12,22,.73) 0%,rgba(9,12,22,.50) 48%,rgba(9,12,22,.20) 100%),url('/vumc-media/hero-christmas.webp');background-position:center center;background-size:cover;background-repeat:no-repeat}
+.hero[data-vumc-season="christmas"]{background-image:linear-gradient(90deg,rgba(9,12,22,.45) 0%,rgba(9,12,22,.20) 48%,rgba(9,12,22,.05) 100%),url('/vumc-media/hero-christmas-candlelight-2026.webp');background-position:center 48%;background-size:cover;background-repeat:no-repeat}
+@media(max-width:720px){.hero[data-vumc-season="christmas"]{background-position:56% center}}
 
 .hero[data-vumc-season="lent"]{background-image:linear-gradient(90deg,rgba(9,12,22,.73) 0%,rgba(9,12,22,.50) 48%,rgba(9,12,22,.20) 100%),url('/vumc-media/hero-lent.webp');background-position:center center;background-size:cover;background-repeat:no-repeat}
 
