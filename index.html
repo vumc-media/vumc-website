@@ -2817,7 +2817,7 @@ body{background:#faf5eb}
 @media(max-width:900px){.brand-mark{width:76px;height:76px;flex-basis:76px;margin-top:4px;margin-bottom:-10px}.nav-wrap{min-height:78px}}
 @media(max-width:600px){.brand{gap:11px}.brand-mark{width:66px;height:66px;flex-basis:66px;margin-top:2px;margin-bottom:-8px}.brand-name{font-size:14px}.brand-tagline{font-size:11px}}
 </style>
-  <link rel="stylesheet" href="/assets/seasonal-theme.css?v=20261225-candlelight" />
+  <link rel="stylesheet" href="/assets/seasonal-theme.css?v=20261231-worship-series" />
 
 <style id="vumc-hero-refinement-2026">
 /* Clean, photographic hero; keep accessible church name and live PCO schedule. */
@@ -2953,47 +2953,6 @@ html.vumc-christmas-logo #smart-visitor-welcome.smart-visitor-strip{padding-top:
       </div>
     </div>
   </header>
-  <!-- Christmas Eve 2026 featured invitation (expires at 7 PM Eastern, Dec 24) -->
-  <style>
-    #christmas-eve-feature {position:relative;background:#151311 url('/vumc-media/candlelight.webp') center/cover no-repeat;color:#fff;text-align:center;}
-    #christmas-eve-feature[hidden]{display:none!important;}
-    #christmas-eve-feature .ce-inner{background:linear-gradient(90deg,rgba(12,10,8,.82),rgba(12,10,8,.58),rgba(12,10,8,.82));padding:34px 18px 38px;}
-    #christmas-eve-feature .ce-kicker{font-size:12px;letter-spacing:.2em;color:#f1d29b;font-weight:700;margin:0 0 13px;}
-    #christmas-eve-feature h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(32px,5vw,52px);line-height:1.08;margin:0 0 12px;color:#fff9ee;}
-    #christmas-eve-feature .ce-rule{width:55px;height:1px;background:#c8a66b;margin:16px auto;}
-    #christmas-eve-feature .ce-date{font-size:clamp(17px,2vw,21px);font-weight:700;color:#f6deb6;margin:0;}
-    #christmas-eve-feature .ce-copy{font-size:16px;line-height:1.6;margin:12px auto 20px;max-width:560px;color:#fff;}
-    #christmas-eve-feature .ce-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;background:#e6c58c;color:#282016;padding:10px 25px;border-radius:30px;text-decoration:none;font-size:15px;font-weight:700;}
-    #christmas-eve-feature .ce-button:hover{background:#f4dba9;}
-    #christmas-eve-feature .ce-button:focus-visible{outline:3px solid white;outline-offset:4px;}
-    #christmas-eve-feature .ce-address{font-size:13px;margin:15px 0 0;color:#eee3d2;}
-    @media(max-width:600px){#christmas-eve-feature .ce-inner{padding:26px 16px 28px;}#christmas-eve-feature .ce-copy{font-size:15px;}}
-  </style>
-  <section id="christmas-eve-feature" aria-labelledby="christmas-eve-title">
-    <div class="ce-inner">
-      <p class="ce-kicker">CELEBRATE CHRISTMAS WITH US</p>
-      <h2 id="christmas-eve-title">Christmas Eve<br>Candlelight Service</h2>
-      <div class="ce-rule" aria-hidden="true"></div>
-      <p class="ce-date"><time datetime="2026-12-24T18:00:00-05:00">Thursday, December 24 · 6:00 PM</time></p>
-      <p class="ce-copy">Experience the wonder of Christmas as we celebrate the birth of Jesus Christ through worship and candlelight.</p>
-      <a class="ce-button" href="https://www.facebook.com/share/1En7nbCCqk/" target="_blank" rel="noopener noreferrer">Join Us Christmas Eve <span aria-hidden="true">&nbsp;→</span></a>
-      <p class="ce-address">230 Paynes Mill Road · Versailles, KY</p>
-    </div>
-  </section>
-  <script>
-    (() => {
-      const feature = document.getElementById('christmas-eve-feature');
-      const expires = Date.parse('2026-12-24T19:00:00-05:00');
-      const check = () => { if (Date.now() >= expires) feature.hidden = true; };
-      check();
-      if (!feature.hidden) {
-        const timer = setInterval(() => { check(); if (feature.hidden) clearInterval(timer); }, 15000);
-        document.addEventListener('visibilitychange', check);
-      }
-    })();
-  </script>
-  <!-- End Christmas Eve featured invitation -->
-
   <main>
     <!-- Compact personalized visitor greeting; retains visit-count behavior -->
     <section id="smart-visitor-welcome" class="smart-visitor-strip" aria-label="Personalized welcome"><div class="container"><div id="smartWelcome" aria-live="polite"></div></div></section>
@@ -4433,6 +4392,6 @@ You are welcome in person or online.`,
     })();
   </script>
 
-  <script defer src="/assets/seasonal-theme.js?v=20261227-go-and-tell"></script>
+  <script defer src="/assets/seasonal-theme.js?v=20261231-worship-series"></script>
 <script>(function(){const t=window.VUMCTheme,hero=document.querySelector('main .hero'),tpl=document.getElementById('classic-hero-template');if(!t||t.theme!=='classic'||!hero||!tpl)return;const apply=()=>{const season=window.VUMCSeasonal;const active=t.seasonal&&season&&season.seasonForDate(season.localDate());if(!active&&!hero.hasAttribute('data-vumc-classic')){const panel=hero.querySelector('.hero-panel'),fragment=tpl.content.cloneNode(true),heading=panel.querySelector('h1'),slot=fragment.querySelector('[data-classic-heading]');if(!heading||!slot)return;slot.replaceWith(heading);panel.replaceWith(fragment);hero.setAttribute('data-vumc-classic','');}};document.addEventListener('DOMContentLoaded',apply,{once:true});})();</script></body>
 </html>

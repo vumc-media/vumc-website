@@ -11,9 +11,9 @@ function advent(y){const christmas=utc(y,12,25),dow=christmas.getUTCDay();return
 function thanksgiving(y){const d=utc(y,11,1);return plus(d,(4-d.getUTCDay()+7)%7+21);}
 function laborDay(y){const d=utc(y,9,1);return plus(d,(1-d.getUTCDay()+7)%7);}
 function season(now){if(window.VUMCTheme && !window.VUMCTheme.seasonal)return null;const y=now.getUTCFullYear(),e=easter(y),a=advent(y),t=thanksgiving(y);
+ // January 2027 sermon series supersedes the completed 2026 Advent/Christmas campaign.
+ if(now>=utc(2026,12,31)&&now<utc(2027,2,1))return {type:'sermon-series',title:'Worship Like Jesus',text:'January 3–31, 2027 · A five-week sermon series'};
  if(now>=a&&now<utc(y,12,24)){const week=Math.min(4,1+Math.floor((now-a)/day/7));const themes=[['Hope','The promise of Christ brings light into our darkness.'],['Peace','Preparing our hearts for the coming Prince of Peace.'],['Joy','Rejoice! Our Savior is drawing near.'],['Love',"God’s greatest gift is coming into the world."]];return {type:'advent',week,title:themes[week-1][0],text:themes[week-1][1]};}
- // Match the existing December 27–January 2 devotional schedule in /advent/.
- if(now>=utc(2026,12,27)&&now<utc(2027,1,3))return {type:'christmas',week:5,title:'Go, Tell It on the Mountain',text:'Sharing the Good News of Jesus Christ',readingLabel:'Today’s Reading'};
  if(now>=utc(y,12,24)&&now<utc(y+1,1,6))return {type:'christmas',week:5,title:'Christ Is Born',text:'Celebrating the light and hope of Christmas'};
  if(now>=utc(y,1,1)&&now<utc(y,1,6))return {type:'christmas',week:5,title:'Christ Is Born',text:'Celebrating the light and hope of Christmas'};
  if(now>=plus(t,-4)&&now<plus(t,3))return {type:'thanksgiving',title:'A Season of Thanksgiving',text:'Giving thanks to God for every blessing and every neighbor'};
@@ -29,10 +29,11 @@ function season(now){if(window.VUMCTheme && !window.VUMCTheme.seasonal)return nu
 function wreath(n){const colors=['#6c4998','#6c4998','#d88ba9','#6c4998','#f4e8d5'];return '<div class="vumc-wreath" role="img" aria-label="'+(n===5?'Four Advent candles and the Christ candle lit':n+' of four Advent candles lit')+'"><div class="vumc-evergreen"></div>'+colors.map((color,i)=>'<div class="vumc-candle vumc-candle-'+i+'" style="--candle:'+color+'">'+(n>i?'<span class="vumc-flame"></span>':'')+'</div>').join('')+'</div>';}
 function render(){const hero=document.querySelector('main .hero'),panel=hero&&hero.querySelector('.hero-panel');if(!panel)return;
  const active=season(localDate());const old=document.getElementById('vumc-seasonal-feature');if(old)old.remove();hero.removeAttribute('data-vumc-season');hero.removeAttribute('data-vumc-advent-week');
- if(!active)return;
+ // The sermon series is a homepage feature; its date also restores standard logos across the site.
+ if(!active||(active.type==='sermon-series'&&!document.getElementById('january-2027-sermon-series')))return;
  hero.setAttribute('data-vumc-season',active.type);if(active.type==='advent')hero.setAttribute('data-vumc-advent-week',String(active.week));
- const section=document.createElement('aside');section.id='vumc-seasonal-feature';section.className='vumc-seasonal-feature'+(active.readingLabel?' vumc-seasonal-feature-devotional':'');section.setAttribute('aria-label','Church season');
- section.innerHTML='<div class="vumc-seasonal-copy"><h2></h2><p></p></div>'+(active.week?wreath(active.week):'<div class="vumc-seasonal-symbol" aria-hidden="true">'+({thanksgiving:'✦',lent:'✝',holyweek:'✝',easter:'✦',pentecost:'✦'}[active.type]||'✦')+'</div>');
+ const section=document.createElement('aside');section.id='vumc-seasonal-feature';section.className='vumc-seasonal-feature'+(active.readingLabel?' vumc-seasonal-feature-devotional':'');section.setAttribute('aria-label',active.type==='sermon-series'?'Current sermon series':'Church season');
+ section.innerHTML='<div class="vumc-seasonal-copy"><h2></h2><p></p></div>'+(active.type==='sermon-series'?'':active.week?wreath(active.week):'<div class="vumc-seasonal-symbol" aria-hidden="true">'+({thanksgiving:'✦',lent:'✝',holyweek:'✝',easter:'✦',pentecost:'✦'}[active.type]||'✦')+'</div>');
  section.querySelector('h2').textContent=active.title;section.querySelector('p').textContent=active.text;
  if(active.type==='advent'||active.type==='christmas'){const link=document.createElement('a');link.href='/advent/';link.className='btn';link.textContent=active.readingLabel||(active.type==='christmas'?'Christmas Reading':"This Week’s Advent Reading");link.style.cssText='display:inline-block;margin-top:16px;padding:12px 20px;background:#f1e6d5;color:#30213f;border-radius:8px;text-decoration:none;font-weight:700';section.querySelector('.vumc-seasonal-copy').appendChild(link);}
  if(active.type==='ashwednesday'||active.type==='lent'||active.type==='holyweek'||(active.type==='easter'&&+localDate()===+easter(localDate().getUTCFullYear()))){const link=document.createElement('a');link.href='/lent/';link.className='btn';link.textContent=active.type==='easter'?'Easter Reflection':"Today's Devotional";link.style.cssText='display:inline-block;margin-top:16px;padding:12px 20px;background:#f1e6d5;color:#30213f;border-radius:8px;text-decoration:none;font-weight:700';section.querySelector('.vumc-seasonal-copy').appendChild(link);}
