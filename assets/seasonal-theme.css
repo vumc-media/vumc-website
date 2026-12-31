@@ -66,22 +66,3 @@
 
 .hero[data-vumc-season="ashwednesday"]{background-color:#292131;background-image:linear-gradient(90deg,rgba(15,12,20,.55),rgba(15,12,20,.12)),url('/vumc-media/hero-ash-wednesday.svg');background-position:center;background-size:cover;background-repeat:no-repeat}
 .hero[data-vumc-season="ashwednesday"] .vumc-seasonal-feature{--season-accent:#c9a7f2}
-
-
-/* January 2027 sermon series: calm worship imagery and an accessible text headline. */
-.hero[data-vumc-season="sermon-series"]{
-  background-color:#243331;
-  background-image:linear-gradient(90deg,rgba(15,25,32,.79) 0%,rgba(15,25,32,.58) 52%,rgba(15,25,32,.39) 100%),url('/vumc-media/lovelikejesus-hero4.webp');
-  background-position:center;background-size:cover;background-repeat:no-repeat;
-}
-.hero[data-vumc-season="sermon-series"] .hero-overlay{background:linear-gradient(90deg,rgba(13,20,28,.12),rgba(13,20,28,.04))!important}
-.hero[data-vumc-season="sermon-series"] .vumc-seasonal-feature h2{
-  font-family:Georgia,'Times New Roman',serif!important;font-weight:600!important;
-  font-size:clamp(44px,5.5vw,78px)!important;line-height:1.08!important;
-  letter-spacing:-.035em!important;color:#fff9ef;text-wrap:balance;
-}
-.hero[data-vumc-season="sermon-series"] .vumc-seasonal-feature p{font-weight:600;color:#ffebc9}
-@media(max-width:720px){
-  .hero[data-vumc-season="sermon-series"]{background-position:60% center}
-  .hero[data-vumc-season="sermon-series"] .vumc-seasonal-feature h2{font-size:clamp(39px,10vw,59px)!important}
-}

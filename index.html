@@ -2817,7 +2817,7 @@ body{background:#faf5eb}
 @media(max-width:900px){.brand-mark{width:76px;height:76px;flex-basis:76px;margin-top:4px;margin-bottom:-10px}.nav-wrap{min-height:78px}}
 @media(max-width:600px){.brand{gap:11px}.brand-mark{width:66px;height:66px;flex-basis:66px;margin-top:2px;margin-bottom:-8px}.brand-name{font-size:14px}.brand-tagline{font-size:11px}}
 </style>
-  <link rel="stylesheet" href="/assets/seasonal-theme.css?v=20261231-worship-series" />
+  <link rel="stylesheet" href="/assets/seasonal-theme.css?v=20261231-default-hero" />
 
 <style id="vumc-hero-refinement-2026">
 /* Clean, photographic hero; keep accessible church name and live PCO schedule. */
@@ -4392,6 +4392,6 @@ You are welcome in person or online.`,
     })();
   </script>
 
-  <script defer src="/assets/seasonal-theme.js?v=20261231-worship-series"></script>
+  <script defer src="/assets/seasonal-theme.js?v=20261231-default-hero"></script>
 <script>(function(){const t=window.VUMCTheme,hero=document.querySelector('main .hero'),tpl=document.getElementById('classic-hero-template');if(!t||t.theme!=='classic'||!hero||!tpl)return;const apply=()=>{const season=window.VUMCSeasonal;const active=t.seasonal&&season&&season.seasonForDate(season.localDate());if(!active&&!hero.hasAttribute('data-vumc-classic')){const panel=hero.querySelector('.hero-panel'),fragment=tpl.content.cloneNode(true),heading=panel.querySelector('h1'),slot=fragment.querySelector('[data-classic-heading]');if(!heading||!slot)return;slot.replaceWith(heading);panel.replaceWith(fragment);hero.setAttribute('data-vumc-classic','');}};document.addEventListener('DOMContentLoaded',apply,{once:true});})();</script></body>
 </html>
